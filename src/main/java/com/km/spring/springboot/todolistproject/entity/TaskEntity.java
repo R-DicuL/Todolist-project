@@ -6,7 +6,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
-import javax.print.DocFlavor;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -16,24 +15,24 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @NoArgsConstructor
 @Table(name = "TASKS")
-public class Tasks {
+public class TaskEntity {
 
     @Id
+    @Column(name = "task_id")
     @GeneratedValue(strategy = GenerationType.IDENTITY)
+
     private Long id;
 
     private String title;
 
     private String description;
 
+    private LocalDate startDate;
+
+    private LocalDateTime endDate;
+
+    @Column(name = "status")
     @Enumerated(EnumType.STRING)
-    private String status;
-
-    LocalDate startDate;
-
-    LocalDateTime endDate;
-
-    @Enumerated(EnumType.STRING)
-    private TaskStatus taskStatus;
+    private TaskStatus status;
 
 }
