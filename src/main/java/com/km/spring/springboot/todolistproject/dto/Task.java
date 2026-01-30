@@ -1,4 +1,4 @@
-package com.km.spring.springboot.todolistproject;
+package com.km.spring.springboot.todolistproject.dto;
 
 import com.km.spring.springboot.todolistproject.entity.TaskStatus;
 

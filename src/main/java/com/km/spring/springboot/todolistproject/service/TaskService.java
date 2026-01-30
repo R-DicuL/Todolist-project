@@ -1,6 +1,6 @@
 package com.km.spring.springboot.todolistproject.service;
 
-import com.km.spring.springboot.todolistproject.Task;
+import com.km.spring.springboot.todolistproject.dto.Task;
 import com.km.spring.springboot.todolistproject.entity.TaskEntity;
 import com.km.spring.springboot.todolistproject.entity.TaskStatus;
 import com.km.spring.springboot.todolistproject.repository.TaskRepository;
