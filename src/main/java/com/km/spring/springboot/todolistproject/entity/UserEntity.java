@@ -21,8 +21,8 @@ public class UserEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToMany (fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "user_id")
-    private List<TaskEntity> tasks;
+    /*@OneToMany (fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "user_id")
+    private List<TaskEntity> tasks;*/
 
     private String name;
 

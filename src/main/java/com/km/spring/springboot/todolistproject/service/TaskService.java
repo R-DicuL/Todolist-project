@@ -18,7 +18,6 @@ public class TaskService {
 
     public TaskService(TaskRepository repository) {
         this.repository = repository;
-        Map<Long, Task> taskMap = new HashMap<>();
     }
 
     public Task getTaskById(Long id) {
