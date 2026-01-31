@@ -56,4 +56,11 @@ public class TaskController {
         taskService.deleteTask(id);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
+
+    @DeleteMapping("/{id}/cancel")
+    public ResponseEntity<Void> cancelTask(@PathVariable("id") Long id, TaskEntity taskToCancel) {
+        log.info("Called cancel task id={}", taskToCancel.getId());
+        taskService.cancelTask(id);
+        return ResponseEntity.status(HttpStatus.OK).build();
+    }
 }

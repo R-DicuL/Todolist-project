@@ -4,6 +4,7 @@ import com.km.spring.springboot.todolistproject.dto.Task;
 import com.km.spring.springboot.todolistproject.entity.TaskEntity;
 import com.km.spring.springboot.todolistproject.entity.TaskStatus;
 import com.km.spring.springboot.todolistproject.repository.TaskRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -66,11 +67,24 @@ public class TaskService {
         return toDomainTask(updatedTask);
     }
 
+
     public void deleteTask(Long id) {
         if(!repository.existsById(id)) {
             throw new RuntimeException("Task id:"+id+" not found");
         }
+
+        if(repository.findById(id).get().getStatus()!=TaskStatus.CANCELLED) {
+            throw new RuntimeException("You can not delete task without CANCELLED status");
+        }
         repository.deleteById(id);
+    }
+
+    @Transactional
+    public void cancelTask(Long id) {
+        if(!repository.existsById(id)) {
+            throw new RuntimeException("Task id:"+id+" not found");
+        }
+        repository.setStatus(id, TaskStatus.CANCELLED);
     }
 
     private Task toDomainTask(TaskEntity task){
@@ -82,4 +96,6 @@ public class TaskService {
                 task.getEndDate(),
                 task.getStatus());
     }
+
+
 }
