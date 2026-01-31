@@ -51,7 +51,7 @@ public class TaskController {
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable("id") Long id, @RequestBody TaskEntity taskToDelete) {
+    public ResponseEntity<Void> deleteTask(@PathVariable("id") Long id, TaskEntity taskToDelete) {
         log.info("Called delete task id={}", taskToDelete.getId());
         taskService.deleteTask(id);
         return ResponseEntity.status(HttpStatus.OK).build();
