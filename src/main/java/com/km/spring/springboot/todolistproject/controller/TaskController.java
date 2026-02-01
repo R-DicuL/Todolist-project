@@ -3,6 +3,7 @@ package com.km.spring.springboot.todolistproject.controller;
 import com.km.spring.springboot.todolistproject.dto.Task;
 import com.km.spring.springboot.todolistproject.entity.TaskEntity;
 import com.km.spring.springboot.todolistproject.service.TaskService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -30,13 +31,13 @@ public class TaskController {
     }
 
     @GetMapping
-    public ResponseEntity<List<Task>> getAllTasks() {
+    public ResponseEntity<List<Task>> getAllTask() {
         log.info("Called all tasks");
-        return ResponseEntity.ok(taskService.getAllTasks());
+        return ResponseEntity.ok(taskService.getAllTask());
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask(@RequestBody Task taskToAdd) {
+    public ResponseEntity<Task> createTask(@Valid @RequestBody Task taskToAdd) {
         log.info("Called add task");
         return ResponseEntity
                 .status(HttpStatus.CREATED)
@@ -44,7 +45,7 @@ public class TaskController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Task> updateTask(@PathVariable("id") Long id, @RequestBody Task taskToUpdate) {
+    public ResponseEntity<Task> updateTask(@Valid @PathVariable("id") Long id, @RequestBody Task taskToUpdate) {
         log.info("Called update task id={}", taskToUpdate.id());
         var updated = taskService.updateTask(id, taskToUpdate);
         return ResponseEntity.status(HttpStatus.OK).body(updated);
