@@ -85,11 +85,11 @@ public class TaskService {
 
 
     public void deleteTask(Long id) {
-        if (!repository.existsById(id)) {
-            throw new RuntimeException("Task id:" + id + " not found");
-        }
 
-        if (repository.findById(id).get().getStatus() != TaskStatus.CANCELLED) {
+        var taskEntity = repository.findById(id)
+                        .orElseThrow(() -> new EntityNotFoundException("Task by" + id + " id not found"));
+
+        if (taskEntity.getStatus() != TaskStatus.CANCELLED) {
             throw new RuntimeException("You can not delete task without CANCELLED status");
         }
 
@@ -100,14 +100,15 @@ public class TaskService {
     @Transactional
     public void cancelTask(Long id) {
 
-        repository.findById(id)
+        var task = repository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Task id:" + id + " not found"));
-        if(repository.findById(id).get().getStatus() != TaskStatus.ACTIVE) {
-            throw new RuntimeException("You can not cancel task without ACTIVE status");
+        if(task.getStatus()==TaskStatus.CANCELLED) {
+            throw new IllegalStateException("The task already has the CANCELLED status");
         }
-        if(repository.findById(id).get().getStatus()==TaskStatus.CANCELLED) {
-            throw new RuntimeException("The task already has the CANCELLED status");
+        if(task.getStatus() != TaskStatus.ACTIVE) {
+            throw new IllegalStateException("You cannot cancel task without ACTIVE status");
         }
+
 
         repository.setStatus(id, TaskStatus.CANCELLED);
         log.info("The task has been cancelled");
