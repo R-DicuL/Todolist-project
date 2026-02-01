@@ -26,12 +26,16 @@ public class TaskEntity {
     @JoinColumn(name = "user_id")
     private UserEntity user;*/
 
+    @Column(nullable = false)
     private String title;
 
+    @Column(nullable = false)
     private String description;
 
+    @Column(nullable = false)
     private LocalDate startDate;
 
+    @Column(nullable = false)
     private LocalDateTime endDate;
 
     @Column(name = "status")
