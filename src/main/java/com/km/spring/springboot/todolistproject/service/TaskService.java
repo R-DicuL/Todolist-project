@@ -3,14 +3,12 @@ package com.km.spring.springboot.todolistproject.service;
 import com.km.spring.springboot.todolistproject.dto.Task;
 import com.km.spring.springboot.todolistproject.entity.TaskEntity;
 import com.km.spring.springboot.todolistproject.entity.TaskStatus;
-import com.km.spring.springboot.todolistproject.exceptions.GlobalExceptionHandler;
 import com.km.spring.springboot.todolistproject.repository.TaskRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
 
 import java.util.List;
 import java.util.stream.Collectors;
