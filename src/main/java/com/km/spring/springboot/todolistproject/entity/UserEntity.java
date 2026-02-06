@@ -6,23 +6,23 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Getter
 @Setter
 @Entity
 @AllArgsConstructor
 @NoArgsConstructor
-@Table(name = "USERS")
+@Table(name = "users")
 public class UserEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    /*@OneToMany (fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "user_id")
-    private List<TaskEntity> tasks;*/
-
-    @Column(nullable = false)
-    private String name;
+    @OneToMany (fetch = FetchType.EAGER, cascade = CascadeType.ALL, mappedBy = "user")
+    private List<TaskEntity> tasks = new ArrayList<>();
 
     @Column(nullable = false, unique = true)
     private String username;

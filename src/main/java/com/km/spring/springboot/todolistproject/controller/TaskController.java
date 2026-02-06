@@ -1,6 +1,6 @@
 package com.km.spring.springboot.todolistproject.controller;
 
-import com.km.spring.springboot.todolistproject.dto.Task;
+import com.km.spring.springboot.todolistproject.dto.TaskDto;
 import com.km.spring.springboot.todolistproject.entity.TaskEntity;
 import com.km.spring.springboot.todolistproject.service.TaskService;
 import jakarta.validation.Valid;
@@ -23,44 +23,44 @@ public class TaskController {
     private final TaskService taskService;
 
     @GetMapping("/{id}")
-    public ResponseEntity<Task> getTaskById(@PathVariable("id") String id) {
+    public ResponseEntity<TaskDto> getTaskById(@PathVariable("id") Long id) {
         log.info("Called task by id: {}", id);
         return ResponseEntity
                 .status(HttpStatus.OK)
-                .body(taskService.getTaskById(Long.valueOf(id)));
+                .body(taskService.getTaskById(id));
     }
 
     @GetMapping
-    public ResponseEntity<List<Task>> getAllTask() {
+    public ResponseEntity<List<TaskDto>> getAllTask() {
         log.info("Called all tasks");
         return ResponseEntity.ok(taskService.getAllTask());
     }
 
     @PostMapping
-    public ResponseEntity<Task> createTask(@Valid @RequestBody Task taskToAdd) {
+    public ResponseEntity<TaskDto> createTask(@Valid @RequestBody TaskDto taskDtoToAdd) {
         log.info("Called add task");
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .body(taskService.createTask(taskToAdd));
+                .body(taskService.createTask(taskDtoToAdd));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Task> updateTask(@Valid @PathVariable("id") Long id, @RequestBody Task taskToUpdate) {
-        log.info("Called update task id={}", taskToUpdate.id());
-        var updated = taskService.updateTask(id, taskToUpdate);
-        return ResponseEntity.status(HttpStatus.OK).body(updated);
+    public ResponseEntity<TaskDto> updateTask(@Valid @PathVariable("id") Long id,
+                                              @RequestBody TaskDto taskDtoToUpdate) {
+        log.info("Called update task id={}", taskDtoToUpdate.id());
+        return ResponseEntity.ok(taskService.updateTask(id, taskDtoToUpdate));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTask(@PathVariable("id") Long id, TaskEntity taskToDelete) {
-        log.info("Called delete task id={}", taskToDelete.getId());
+    public ResponseEntity<Void> deleteTask(@PathVariable("id") Long id) {
+        log.info("Called delete task id={}", id);
         taskService.deleteTask(id);
         return ResponseEntity.status(HttpStatus.OK).build();
     }
 
-    @DeleteMapping("/{id}/cancel")
-    public ResponseEntity<Void> cancelTask(@PathVariable("id") Long id, TaskEntity taskToCancel) {
-        log.info("Called cancel task id={}", taskToCancel.getId());
+    @PatchMapping("/{id}/cancel")
+    public ResponseEntity<Void> cancelTask(@PathVariable("id") Long id) {
+        log.info("Called cancel task id={}", id);
         taskService.cancelTask(id);
         return ResponseEntity.status(HttpStatus.OK).build();
     }

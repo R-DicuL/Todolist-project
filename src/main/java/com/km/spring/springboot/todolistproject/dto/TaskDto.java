@@ -9,8 +9,9 @@ import jakarta.validation.constraints.Null;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-public record Task(
-        @Null
+
+public record TaskDto(
+        @NotNull // @Null
         Long id,
 
         @NotBlank
@@ -26,6 +27,9 @@ public record Task(
         @FutureOrPresent
         @NotNull
         LocalDateTime endDate,
+
+        @NotNull
+        Long userId,
 
 
         TaskStatus status) {}
