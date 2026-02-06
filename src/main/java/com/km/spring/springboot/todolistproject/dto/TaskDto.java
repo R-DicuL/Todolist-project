@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
 
 
 public record TaskDto(
-        @NotNull // @Null
+
         Long id,
 
         @NotBlank
@@ -28,7 +28,6 @@ public record TaskDto(
         @NotNull
         LocalDateTime endDate,
 
-        @NotNull
         Long userId,
 
 
