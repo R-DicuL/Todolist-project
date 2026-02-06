@@ -31,8 +31,12 @@ public class TaskService {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
 
+        if(username == null) {
+            throw new RuntimeException("User is null");
+        }
+
         return userRepository.findByUsername(username)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new EntityNotFoundException("User not found"));
     }
 
     private void checkTaskOwner(TaskEntity task, UserEntity user) {
