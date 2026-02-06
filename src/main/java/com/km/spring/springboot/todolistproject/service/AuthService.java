@@ -1,6 +1,5 @@
 package com.km.spring.springboot.todolistproject.service;
 
-import com.km.spring.springboot.todolistproject.configuration.PasswordEncoderConfig;
 import com.km.spring.springboot.todolistproject.dto.AuthResponseDto;
 import com.km.spring.springboot.todolistproject.dto.LoginRequestDto;
 import com.km.spring.springboot.todolistproject.dto.LoginResponseDto;
@@ -15,6 +14,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Slf4j
@@ -23,7 +23,7 @@ import org.springframework.stereotype.Service;
 public class AuthService {
 
     private final UserRepository userRepository;
-    private final PasswordEncoderConfig passwordEncoder;
+    private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
     private final JwtTokenManager jwtTokenManager;
 
@@ -41,7 +41,7 @@ public class AuthService {
 
         UserEntity user = new UserEntity();
         user.setUsername(request.getUsername());
-        user.setPassword(passwordEncoder.passwordEncoder().encode(request.getPassword()));
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setEmail(request.getEmail());
 
         UserEntity savedUser = userRepository.save(user);
