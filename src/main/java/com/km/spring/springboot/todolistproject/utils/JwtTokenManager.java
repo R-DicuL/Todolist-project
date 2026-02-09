@@ -12,12 +12,14 @@ import io.jsonwebtoken.security.Keys;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class JwtTokenManager {
@@ -43,6 +45,7 @@ public class JwtTokenManager {
             final DecodedJWT decodedJWT = getDecodedJWT(token);
             return decodedJWT.getSubject();
         } catch (Exception e) {
+            log.error("JWT verification failed: {}", e.getMessage());
             throw new IllegalArgumentException("Invalid JWT");
         }
     }

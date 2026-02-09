@@ -2,6 +2,7 @@ package com.km.spring.springboot.todolistproject.controller;
 
 import com.km.spring.springboot.todolistproject.dto.TaskDto;
 import com.km.spring.springboot.todolistproject.entity.TaskEntity;
+import com.km.spring.springboot.todolistproject.entity.TaskStatus;
 import com.km.spring.springboot.todolistproject.service.TaskService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -13,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -63,5 +65,22 @@ public class TaskController {
         log.info("Called cancel task id={}", id);
         taskService.cancelTask(id);
         return ResponseEntity.status(HttpStatus.OK).build();
+    }
+
+    @PostMapping("/check-expired")
+    public ResponseEntity<String> checkExpiredTask() {
+        taskService.forceCheckExpiredTasks();
+        return ResponseEntity.ok("Проверка просроченных задач");
+    }
+
+    @GetMapping("/expired")
+    public ResponseEntity<List<TaskDto>> getExpiredTask() {
+        List<TaskDto> allTasks = taskService.getAllTask();
+
+        List<TaskDto> expiredTasks = allTasks.stream()
+                .filter(task->task.status() == TaskStatus.FAILED)
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(expiredTasks);
     }
 }
