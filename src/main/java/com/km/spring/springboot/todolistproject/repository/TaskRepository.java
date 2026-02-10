@@ -17,7 +17,6 @@ public interface TaskRepository extends JpaRepository<TaskEntity, Long> {
 
     @Modifying
     @Query("UPDATE TaskEntity t SET t.status = :status WHERE t.id = :id")
-
     void setStatus(@Param("id") Long id, @Param("status") TaskStatus status);
 
     List<TaskEntity> findByUserId(Long userId);
@@ -38,5 +37,11 @@ public interface TaskRepository extends JpaRepository<TaskEntity, Long> {
             "WHERE t.status = 'ACTIVE' " +
             "AND t.endDate < :now")
     int markAllExpiredTasksAsFailed(@Param("now") LocalDateTime now);
+
+    @Query("SELECT t FROM TaskEntity t WHERE t.status = 'ACTIVE' AND t.endDate BETWEEN :from AND :to")
+    List<TaskEntity> findByStatusAndEndDateBetween(
+            @Param("status") TaskStatus status,
+            @Param("from") LocalDateTime from,
+            @Param("to") LocalDateTime to);
 
 }
