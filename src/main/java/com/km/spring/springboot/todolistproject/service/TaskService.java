@@ -1,5 +1,6 @@
 package com.km.spring.springboot.todolistproject.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.km.spring.springboot.todolistproject.dto.TaskDto;
 import com.km.spring.springboot.todolistproject.entity.TaskEntity;
 import com.km.spring.springboot.todolistproject.entity.TaskStatus;
@@ -9,8 +10,8 @@ import com.km.spring.springboot.todolistproject.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -19,20 +20,20 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
-
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class TaskService {
     private final TaskRepository taskRepository;
     private final UserRepository userRepository;
+    private final TaskCacheService taskCacheService;
 
-    private static final Logger log = LoggerFactory.getLogger(TaskService.class);
 
     private UserEntity getCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String username = authentication.getName();
 
-        if(username == null) {
+        if (username == null) {
             throw new RuntimeException("User is null");
         }
 
@@ -41,7 +42,7 @@ public class TaskService {
     }
 
     private void checkTaskOwner(TaskEntity task, UserEntity user) {
-        if(!task.getUser().getId().equals(user.getId())) {
+        if (!task.getUser().getId().equals(user.getId())) {
             throw new RuntimeException("You haven't access this task");
         }
     }
@@ -54,12 +55,33 @@ public class TaskService {
                 TaskStatus.ACTIVE,
                 now
         );
-        if(!expiredTasks.isEmpty()) {
+        if (!expiredTasks.isEmpty()) {
             expiredTasks.forEach(task -> {
                 task.setStatus(TaskStatus.FAILED);
             });
             taskRepository.saveAll(expiredTasks);
+            log.info("Marked {} tasks as FAILED for user: {}", expiredTasks.size(), user.getId());
         }
+    }
+
+    public List<TaskDto> getAllTask() {
+        var currentUser = getCurrentUser();
+        Long userId = currentUser.getId();
+
+        return taskCacheService.getUserTasks(userId)
+                .orElseGet(() -> {
+            log.info("Loading tasks from database for user: {}", userId);
+            checkAndUpdateExpiredTasksForUser(currentUser);
+
+            List<TaskEntity> allEntities = taskRepository.findByUserId(currentUser.getId());
+            List<TaskDto> tasks = allEntities.stream()
+                    .map(this::toDomainTask)
+                    .collect(Collectors.toList());
+
+            taskCacheService.putUserTasks(userId, tasks);
+            log.info("Cached {} tasks for user: {}", tasks.size(), userId);
+            return tasks;
+        });
     }
 
     public TaskDto getTaskById(Long id) {
@@ -68,29 +90,20 @@ public class TaskService {
 
         TaskEntity taskEntity = taskRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Task by" + id + " id not found"));
+
         checkTaskOwner(taskEntity, currentUser);
 
         return toDomainTask(taskEntity);
     }
 
-    public List<TaskDto> getAllTask() {
-        var currentUser = getCurrentUser();
-        checkAndUpdateExpiredTasksForUser(currentUser);
-
-        List<TaskEntity> allEntities = taskRepository.findByUserId(currentUser.getId());
-
-        return allEntities.stream()
-                .map(this::toDomainTask).collect(Collectors.toList());
-    }
-
     @Transactional
     public TaskDto createTask(TaskDto taskDtoToAdd) {
-
         var currentUser = getCurrentUser();
 
         if (taskDtoToAdd.endDate().isBefore((taskDtoToAdd.startDate()).atStartOfDay())) {
             throw new IllegalArgumentException("Start date cannot be after end date");
         }
+
         var taskToCreate = new TaskEntity(
                 null,
                 taskDtoToAdd.title(),
@@ -101,8 +114,12 @@ public class TaskService {
                 TaskStatus.ACTIVE);
 
         var savedEntity = taskRepository.save(taskToCreate);
+        var result = toDomainTask(savedEntity);
 
-        return toDomainTask(savedEntity);
+        taskCacheService.removeUserTasks(currentUser.getId());
+        log.info("Task created, cache removed for user: {}", currentUser.getId());
+
+        return result;
     }
 
     @Transactional
@@ -133,9 +150,12 @@ public class TaskService {
                 TaskStatus.ACTIVE);
 
         var updatedTask = taskRepository.save(taskToSave);
+        var result = toDomainTask(updatedTask);
 
-        log.info("Task id:{} updated successfully", updatedTask.getId());
-        return toDomainTask(updatedTask);
+        taskCacheService.removeUserTasks(currentUser.getId());
+        log.info("Task id:{} updated successfully, cache removed for user: {}", updatedTask.getId(),
+                currentUser.getId());
+        return result;
 
     }
 
@@ -153,7 +173,10 @@ public class TaskService {
         checkTaskOwner(taskEntity, currentUser);
 
         taskRepository.deleteById(id);
-        log.info("Task id:{} deleted successfully", id);
+
+        taskCacheService.removeUserTasks(currentUser.getId());
+        log.info("Task id:{} deleted successfully, cache removed for user: {}", id,
+                currentUser.getId());
     }
 
     @Transactional
@@ -172,7 +195,10 @@ public class TaskService {
         checkTaskOwner(task, currentUser);
 
         taskRepository.setStatus(id, TaskStatus.CANCELLED);
-        log.info("The task has been cancelled");
+        taskRepository.save(task);
+
+        taskCacheService.removeUserTasks(currentUser.getId());
+        log.info("The task has been cancelled, cache removed for user: {}", currentUser.getId());
     }
 
     private TaskDto toDomainTask(TaskEntity task) {
@@ -187,9 +213,12 @@ public class TaskService {
     }
 
     @Transactional
-    public void forceCheckExpiredTasks(){
+    public void forceCheckExpiredTasks() {
         var currentUser = getCurrentUser();
         checkAndUpdateExpiredTasksForUser(currentUser);
+
+        taskCacheService.removeUserTasks(currentUser.getId());
+        log.info("Force check completed, cache removed for user: {}", currentUser.getId());
     }
 
 }
