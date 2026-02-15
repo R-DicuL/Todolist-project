@@ -1,17 +1,13 @@
 package com.km.spring.springboot.todolistproject.service;
 
-import com.km.spring.springboot.todolistproject.dto.RegisterRequestDto;
 import com.km.spring.springboot.todolistproject.entity.UserEntity;
 import com.km.spring.springboot.todolistproject.repository.UserRepository;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
-import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service

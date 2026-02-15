@@ -7,7 +7,6 @@ import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.km.spring.springboot.todolistproject.cache.CacheService;
 import com.km.spring.springboot.todolistproject.dto.TaskDto;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Service;
@@ -22,7 +21,7 @@ import java.util.concurrent.TimeUnit;
 public class TaskCacheService implements CacheService<String, List<TaskDto>> {
 
     private final StringRedisTemplate redisTemplate;
-    private ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper; // сделал final по рекомендации
     private static final String TASKS_CHACHE_PREFIX = "tasks:user:";
     private static final Long DEFAULT_TTL_MINUTES = 5L;
 
