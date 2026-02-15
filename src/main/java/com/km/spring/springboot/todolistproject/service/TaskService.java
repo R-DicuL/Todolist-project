@@ -1,6 +1,5 @@
 package com.km.spring.springboot.todolistproject.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.km.spring.springboot.todolistproject.dto.TaskDto;
 import com.km.spring.springboot.todolistproject.entity.TaskEntity;
 import com.km.spring.springboot.todolistproject.entity.TaskStatus;
@@ -11,7 +10,6 @@ import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;

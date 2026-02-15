@@ -16,7 +16,7 @@ public class EmailService {
     public void sendDeadlineWarning(String email, String taskName, String userName){
         SimpleMailMessage message = new SimpleMailMessage();
         message.setTo(email);
-        message.setSubject("Your task is going to deadline!" + taskName);
+        message.setSubject("Your task is going to deadline! " + taskName);
         message.setText("Hello, " + userName + "!\n\n" + " Task " + taskName + " is going to deadline!");
 
         mailSender.send(message);

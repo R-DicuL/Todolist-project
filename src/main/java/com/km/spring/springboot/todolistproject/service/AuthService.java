@@ -46,21 +46,21 @@ public class AuthService {
 
         UserEntity savedUser = userRepository.save(user);
 
-       Authentication authentication = authenticationManager
-               .authenticate(new UsernamePasswordAuthenticationToken(
-                       request.getUsername(),
-                       request.getPassword()));
+        Authentication authentication = authenticationManager
+                .authenticate(new UsernamePasswordAuthenticationToken(
+                        request.getUsername(),
+                        request.getPassword()));
 
-       SecurityContextHolder.getContext().setAuthentication(authentication);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
 
         String token = jwtTokenManager.generateToken(savedUser);
 
-       return new AuthResponseDto(
-               token,
-               savedUser.getUsername(),
-               savedUser.getEmail(),
-               savedUser.getId()
-       );
+        return new AuthResponseDto(
+                token,
+                savedUser.getUsername(),
+                savedUser.getEmail(),
+                savedUser.getId()
+        );
     }
 
     public LoginResponseDto login(LoginRequestDto request) {

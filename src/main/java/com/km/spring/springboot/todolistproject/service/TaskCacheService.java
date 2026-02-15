@@ -42,7 +42,8 @@ public class TaskCacheService implements CacheService<String, List<TaskDto>> {
         try {
             String json = objectMapper.writeValueAsString(tasks);
             redisTemplate.opsForValue().set(key, json, timeout, unit);
-            log.debug("Saved {} tasks to chache with key: {}, TTL: {}{}", tasks.size(), key, timeout, unit);
+            log.debug("Saved {} tasks to chache with key: {}, TTL: {}{}", tasks.size(),
+                    key, timeout, unit);
         } catch (JsonProcessingException e) {
             log.error("Failed to serialize tasks to JSON for key: {}", key, e);
         }
